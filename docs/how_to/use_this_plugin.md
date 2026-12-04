@@ -1,10 +1,9 @@
-# How to Use This Plugin
+# Use the plugin
 
-This plugin can be used in a NOMAD Oasis installation.
+The Kameleont parser currently matches `.knc` files but does not parse their
+contents. The schema package and app are also placeholders. Do not rely on
+the current plugin to ingest or display Kameleont data.
 
-## Add This Plugin to Your NOMAD installation
-
-Read the [NOMAD plugin documentation](https://nomad-lab.eu/prod/v1/staging/docs/plugins/plugins.html#add-a-plugin-to-your-nomad) for all details on how to deploy the plugin on your NOMAD instance.
-
-!!! note "Attention"
-    TODO
+The intended input consists of library JSON files and `.knc` datasets. The
+repository's `kameleont_lib/documentation` directory describes their formats.
+Usage instructions will be added when the parsers, schemas and app are ready.

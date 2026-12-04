@@ -25,7 +25,9 @@ maintainers = [
 ]
 license = { file = "LICENSE" }
 dependencies = [
-    "nomad-lab>=1.4.3"
+    "nomad-lab>=1.4.3",
+    "xarray",
+    "netCDF4",
 ]
 
 [project.urls]
@@ -73,6 +75,8 @@ exclude = [
     "node_modules",
     "venv",
 ]
+# Legacy Kameleont tools are included as format reference, not plugin code.
+extend-exclude = ["kameleont_lib"]
 
 # Same as Black.
 line-length = 88
