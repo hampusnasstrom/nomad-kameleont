@@ -1,0 +1,6 @@
+#!/bin/bash -x
+echo 'Hallo'
+if [[ -d "/volume1/kameleont_data/ingestion_pending/@eaDir" ]]
+then
+    rm -r /volume1/kameleont_data/ingestion_pending/@eaDir
+fi

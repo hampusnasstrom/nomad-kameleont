@@ -1,0 +1,16 @@
+#!/bin/bash -x
+echo $(date '+%Y %b %d %H:%M') - Kameleont_Ingestor started >> /volume1/kameleont_data/batch.log
+inotifywait -m "/volume1/kameleont_data/ingestion_pending" -e create -e moved_to | 
+	while read path action file; do
+		echo $(date '+%Y %b %d %H:%M') - detected new file >> /volume1/kameleont_data/batch.log
+		if [ "$(ls -A /volume1/kameleont_data/ingestion_pending/ )" ]
+		then
+			if [[ -d "/volume1/kameleont_data/ingestion_pending/@eaDir" ]]
+			then
+				rm -r /volume1/kameleont_data/ingestion_pending/@eaDir
+			fi
+			echo $(date '+%Y %b %d %H:%M') - ingestion stared >> /volume1/kameleont_data/batch.log
+			python3 /volume1/kameleont_data/kameleont_librarian/kIngest.py oah /volume1/kameleont_data/
+			echo $(date '+%Y %b %d %H:%M') - ingestion finished >> /volume1/kameleont_data/batch.log
+		fi
+done

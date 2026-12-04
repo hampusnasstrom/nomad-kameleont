@@ -1,0 +1,110 @@
+{
+  "info_version": "0.2",
+  "identifiers": {
+    "library_id": "hzb_20200602_oah_4001-08",
+    "library_name": "4001-08",
+    "owner": "oah",
+    "institute": "hzb",
+    "creation_datetime": "2020-06-02T18:34:38.192000",
+    "parent": null,
+    "children": []
+  },
+  "history": {
+    "processes": [],
+    "measurements": [
+      {
+        "type": "measurements",
+        "name": "uv-vis_reflection",
+        "datetime": "2020-06-15T10:00:36.495000",
+        "path": "hzb_20200602_oah_4001-08\\measurements\\hzb_20200602_oah_4001-08_uv-vis_reflection_2020-06-15T10h00m.knc"
+      },
+      {
+        "type": "measurements",
+        "name": "uv-vis_transmission",
+        "datetime": "2020-06-15T14:20:34.087000",
+        "path": "hzb_20200602_oah_4001-08\\measurements\\hzb_20200602_oah_4001-08_uv-vis_transmission_2020-06-15T14h20m.knc"
+      }
+    ],
+    "derived_data": []
+  },
+  "layers": [
+    {
+      "id": 0,
+      "type": "substrate",
+      "name": "Fused Quartz glass by Weidner",
+      "creation_datetime": "2020-06-02T18:34:38.192000",
+      "position": 0,
+      "properties": {
+        "physical": {
+          "x_length": [
+            {
+              "value_high": 49.5,
+              "value_low": 50.5,
+              "unit": "mm",
+              "source": "supplier"
+            }
+          ],
+          "y_length": [
+            {
+              "value_high": 49.5,
+              "value_low": 50.5,
+              "unit": "mm",
+              "source": "supplier"
+            }
+          ],
+          "thickness": [
+            {
+              "value_high": 2.0,
+              "value_low": 2.0,
+              "unit": "mm",
+              "source": "supplier"
+            }
+          ]
+        },
+        "compositional": {
+          "elements": [
+            {
+              "value": ["Si", "O"],
+              "unit": "",
+              "source": "supplier"
+            }
+          ],
+          "formula": [
+            {
+              "value": ["SiO2"],
+              "unit": "",
+              "source": "supplier"
+            }
+          ]
+        },
+        "structural": {
+          "space_group": [
+            {
+              "value": ["amorphous"],
+              "unit": "",
+              "source": "supplier"
+            }
+          ]
+        },
+        "optoelectronic": {}
+      }
+    }
+  ],
+  "review": {
+    "comments": [
+      {
+        "comment": "Created later",
+        "author": "oah",
+        "datetime": "2021-03-11T18:36:00.686530"
+      }
+    ],
+    "ratings": [
+      {
+        "rating": 5,
+        "comment": "Awesome sample",
+        "author": "oah",
+        "datetime": "2021-03-11T18:36:00.686530"
+      }
+    ]
+  }
+}
