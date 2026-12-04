@@ -72,9 +72,8 @@ app_entry_point = AppEntryPoint(
         search_quantities=SearchQuantities(
             include=[f'data.*#{LIBRARY}', f'data.*#{DATASET}', 'results.material.*']
         ),
-        filters_locked={
-            'section_defs.definition_qualified_name:any': [LIBRARY, DATASET]
-        },
+        # EntryData.normalize sets entry_type to the section name.
+        filters_locked={'entry_type': ['KameleontLibrary', 'KameleontDataset']},
         columns=[
             Column(search_quantity=LIBRARY_ID, label='Library ID', selected=True),
             Column(search_quantity=LIBRARY_NAME, label='Name', selected=True),

@@ -58,8 +58,9 @@ def test_app_quantity_is_searchable(quantity):
 
 
 def test_search_context_covers_libraries_and_datasets():
-    query = app.filters_locked['section_defs.definition_qualified_name:any']
-    assert query == [LIBRARY, DATASET]
+    assert app.filters_locked == {
+        'entry_type': [KameleontLibrary.m_def.name, KameleontDataset.m_def.name]
+    }
 
 
 def test_default_columns():
