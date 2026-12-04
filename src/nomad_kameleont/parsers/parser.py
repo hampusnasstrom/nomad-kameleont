@@ -5,6 +5,7 @@ import numpy as np
 from nomad.parsing.parser import MatchingParser
 from xarray.backends import NetCDF4DataStore
 
+from nomad_kameleont.parsers.references import database_root, entry_reference
 from nomad_kameleont.schema_packages.schema_package import (
     DatasetArray,
     DatasetAttribute,
@@ -93,6 +94,20 @@ class KameleontParser(MatchingParser):
                 ]
             else:
                 original_data = _json_value(original_data)
+            root = database_root(archive, 3, logger)
+            original_references = [
+                reference
+                for path in original_data
+                if (reference := entry_reference(archive, root, path, logger))
+            ]
+            library_id = attrs.get('library_id')
+            library_reference = (
+                entry_reference(
+                    archive, root, f'{library_id}/{library_id}.json', logger
+                )
+                if library_id
+                else None
+            )
             archive.data = KameleontDataset(
                 **{
                     name: attrs[name]
@@ -109,6 +124,8 @@ class KameleontParser(MatchingParser):
                 comments=_review(attrs.get('comments', []), LibraryComment),
                 ratings=_review(attrs.get('ratings', []), LibraryRating),
                 original_data_paths=original_data,
+                original_data=original_references,
+                library=library_reference,
                 attributes=_attributes(attrs),
                 coordinates=[
                     array for name, array in arrays.items() if name in coordinates
