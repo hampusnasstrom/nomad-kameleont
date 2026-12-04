@@ -2,7 +2,7 @@ import json
 
 import pytest
 import structlog
-from nomad.datamodel import EntryArchive, EntryMetadata
+from nomad.datamodel import EntryArchive
 
 from nomad_kameleont.parsers import library_parser_entry_point
 from nomad_kameleont.schema_packages.schema_package import KameleontLibrary
@@ -114,10 +114,3 @@ def test_v1_history_and_numeric_list(tmp_path):
     data = parse_file(path).data
     assert data.history.measurements[0].datetime.isoformat().startswith('2021-01-02')
     assert data.layers[0].properties[0].determinations[0].value == {'items': [1, 2]}
-
-
-def test_library_entry_type(kameleont_fixture_root):
-    archive = parse_file(next(kameleont_fixture_root.glob('*/*.json')))
-    archive.metadata = EntryMetadata()
-    archive.data.normalize(archive, structlog.get_logger())
-    assert archive.metadata.entry_type == 'Kameleont library'

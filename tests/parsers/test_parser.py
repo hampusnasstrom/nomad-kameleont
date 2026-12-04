@@ -147,10 +147,3 @@ def test_missing_metadata_fails(kameleont_fixture_root):
         parser_entry_point.load().parse(
             str(path), EntryArchive(), structlog.get_logger()
         )
-
-
-def test_dataset_entry_type(kameleont_fixture_root):
-    path = next(kameleont_fixture_root.rglob('*uv-vis*.knc'))
-    archive = parse_file(path, kameleont_fixture_root)
-    archive.data.normalize(archive, structlog.get_logger())
-    assert archive.metadata.entry_type == 'Kameleont dataset'

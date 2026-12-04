@@ -15,9 +15,6 @@ from nomad.config.models.ui import (
     WidgetTerms,
 )
 
-# Must match the entry types set by the schema package (checked in the tests).
-LIBRARY_ENTRY_TYPE = 'Kameleont library'
-DATASET_ENTRY_TYPE = 'Kameleont dataset'
 SCHEMA_MODULE = 'nomad_kameleont.schema_packages.schema_package'
 LIBRARY = f'{SCHEMA_MODULE}.KameleontLibrary'
 DATASET = f'{SCHEMA_MODULE}.KameleontDataset'
@@ -75,7 +72,9 @@ app_entry_point = AppEntryPoint(
         search_quantities=SearchQuantities(
             include=[f'data.*#{LIBRARY}', f'data.*#{DATASET}', 'results.material.*']
         ),
-        filters_locked={'entry_type': [LIBRARY_ENTRY_TYPE, DATASET_ENTRY_TYPE]},
+        filters_locked={
+            'section_defs.definition_qualified_name:any': [LIBRARY, DATASET]
+        },
         columns=[
             Column(search_quantity=LIBRARY_ID, label='Library ID', selected=True),
             Column(search_quantity=LIBRARY_NAME, label='Name', selected=True),
@@ -104,7 +103,7 @@ app_entry_point = AppEntryPoint(
                     items=[
                         MenuItemTerms(
                             search_quantity='entry_type',
-                            title='Show',
+                            title='Entry type',
                             show_input=False,
                             options=2,
                         ),
