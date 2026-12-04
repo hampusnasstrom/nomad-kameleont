@@ -1,0 +1,28 @@
+{
+  "info_version": "1.0",
+  "identifiers": {
+    "library_id": "synthetic-library",
+    "library_name": "Synthetic library",
+    "owner": "example",
+    "institute": "example",
+    "creation_date": "2021-08-10T11:26:48.014543",
+    "parent": null,
+    "children": []
+  },
+  "history": {"processes": [], "measurements": [], "derived_data": []},
+  "layers": [
+    {
+      "id": 0,
+      "type": "substrate",
+      "name": "Synthetic substrate",
+      "creation_datetime": "2021-08-10T11:26:48.014543",
+      "position": 0,
+      "properties": {
+        "compositional": {
+          "elements": [{"value": ["Si", "O"], "unit": "", "source": "supplier"}]
+        }
+      }
+    }
+  ],
+  "review": {"comments": [], "ratings": []}
+}

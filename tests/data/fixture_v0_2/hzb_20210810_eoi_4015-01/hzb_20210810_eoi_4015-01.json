@@ -1,0 +1,223 @@
+{
+  "info_version": "0.2",
+  "identifiers": {
+    "library_id": "hzb_20210810_eoi_4015-01",
+    "library_name": "4015-01",
+    "owner": "eoi",
+    "institute": "hzb",
+    "creation_datetime": "2021-08-10T11:26:48.014543",
+    "parent": null,
+    "children": []
+  },
+  "history": {
+    "processes": [
+      {
+        "type": "processes",
+        "name": "annealing",
+        "time": "2021-09-28T18:22:31.530000",
+        "path": "hzb_20210810_eoi_4015-01/processes/hzb_20210810_eoi_4015-01_annealing_2021-09-28T18h22m31s530000us.knc"
+      },
+      {
+        "type": "processes",
+        "name": "pvd_evaporation",
+        "time": "2021-08-18T16:00:14.000000",
+        "path": "hzb_20210810_eoi_4015-01/processes/hzb_20210810_eoi_4015-01_pvd_evaporation_2021-08-18T16h00m14s000000us.knc"
+      }
+    ],
+    "measurements": [
+      {
+        "type": "measurements",
+        "name": "pl-imaging",
+        "time": "2021-11-22T14:30:36.345000",
+        "path": "hzb_20210810_eoi_4015-01/measurements/hzb_20210810_eoi_4015-01_pl-imaging_2021-11-22T14h30m36s345000us.knc"
+      },
+      {
+        "type": "measurements",
+        "name": "trpl",
+        "time": "2021-11-03T07:13:33.629609",
+        "path": "hzb_20210810_eoi_4015-01/measurements/hzb_20210810_eoi_4015-01_trpl_2021-11-03T07h13m33s629609us.knc"
+      },
+      {
+        "type": "measurements",
+        "name": "uv-vis",
+        "time": "2021-09-28T06:27:32.000000",
+        "path": "hzb_20210810_eoi_4015-01/measurements/hzb_20210810_eoi_4015-01_uv-vis_2021-09-28T06h27m32s000000us.knc"
+      },
+      {
+        "type": "measurements",
+        "name": "xrf",
+        "time": "2021-11-26T16:02:40.000000",
+        "path": "hzb_20210810_eoi_4015-01/measurements/hzb_20210810_eoi_4015-01_xrf_2021-11-26T16h02m40s000000us.knc"
+      }
+    ],
+    "derived_data": [
+      {
+        "type": "derived_data",
+        "name": "xrf_deconvolution_results",
+        "time": "2021-11-26T16:02:40.000000",
+        "path": "hzb_20210810_eoi_4015-01/derived_data/hzb_20210810_eoi_4015-01_xrf_deconvolution_results_2021-11-26T16h02m40s000000us.knc"
+      },
+      {
+        "type": "derived_data",
+        "name": "xrf_layer1_layer_results",
+        "time": "2021-11-26T16:02:40.000000",
+        "path": "hzb_20210810_eoi_4015-01/derived_data/hzb_20210810_eoi_4015-01_xrf_layer1_layer_results_2021-11-26T16h02m40s000000us.knc"
+      },
+      {
+        "type": "derived_data",
+        "name": "xrf_roi_results",
+        "time": "2021-11-26T16:02:40.000000",
+        "path": "hzb_20210810_eoi_4015-01/derived_data/hzb_20210810_eoi_4015-01_xrf_roi_results_2021-11-26T16h02m40s000000us.knc"
+      },
+      {
+        "type": "derived_data",
+        "name": "xrf_substrate_layer_results",
+        "time": "2021-11-26T16:02:40.000000",
+        "path": "hzb_20210810_eoi_4015-01/derived_data/hzb_20210810_eoi_4015-01_xrf_substrate_layer_results_2021-11-26T16h02m40s000000us.knc"
+      }
+    ]
+  },
+  "layers": [
+    {
+      "id": 0,
+      "type": "substrate",
+      "name": "Fused quartz glass by Weidner",
+      "creation_datetime": "2021-08-10T11:26:48.014543",
+      "position": 0,
+      "properties": {
+        "physical": {
+          "x_length": [
+            {
+              "value_low": 50.0,
+              "value_high": 50.0,
+              "unit": "mm",
+              "source": "supplier"
+            }
+          ],
+          "y_length": [
+            {
+              "value_low": 50.0,
+              "value_high": 50.0,
+              "unit": "mm",
+              "source": "supplier"
+            }
+          ],
+          "thickness": [
+            {
+              "value_low": 2.0,
+              "value_high": 2.0,
+              "unit": "mm",
+              "source": "supplier"
+            }
+          ]
+        },
+        "compositional": {
+          "elements": [
+            {
+              "value": [
+                "Si",
+                "O"
+              ],
+              "unit": "",
+              "source": "supplier"
+            }
+          ],
+          "formula": [
+            {
+              "value": [
+                "SiO2"
+              ],
+              "unit": "",
+              "source": "supplier"
+            }
+          ]
+        },
+        "structural": {
+          "space_group": [
+            {
+              "value": [
+                "amorphous"
+              ],
+              "unit": "",
+              "source": "supplier"
+            }
+          ]
+        },
+        "optoelectronic": {}
+      }
+    },
+    {
+      "id": 1,
+      "type": "absorber",
+      "name": "Perovskite Absorber",
+      "creation_datetime": "2021-08-18T16:00:14.000000",
+      "position": 1,
+      "properties": {
+        "physical": {
+          "x_length": [
+            {
+              "value_low": 47.5,
+              "value_high": 48,
+              "unit": "mm",
+              "source": "hzb_20210810_eoi_4015-01/processes/hzb_20210810_eoi_4015-01_pvd_evaporation_2021-08-18T16h00m14s000000us.knc"
+            }
+          ],
+          "y_length": [
+            {
+              "value_low": 47.5,
+              "value_high": 48,
+              "unit": "mm",
+              "source": "hzb_20210810_eoi_4015-01/processes/hzb_20210810_eoi_4015-01_pvd_evaporation_2021-08-18T16h00m14s000000us.knc"
+            }
+          ]
+        },
+        "compositional": {
+          "atomic_percent": {
+            "Br": [
+              {
+                "value_low": 21.13,
+                "value_high": 25.22,
+                "unit": "%",
+                "source": "hzb_20210810_eoi_4015-01/derived_data/hzb_20210810_eoi_4015-01_xrf_layer1_layer_results_2021-11-26T16h02m40s000000us.knc"
+              }
+            ],
+            "Cs": [
+              {
+                "value_low": 14.64,
+                "value_high": 18.46,
+                "unit": "%",
+                "source": "hzb_20210810_eoi_4015-01/derived_data/hzb_20210810_eoi_4015-01_xrf_layer1_layer_results_2021-11-26T16h02m40s000000us.knc"
+              }
+            ],
+            "I": [
+              {
+                "value_low": 41.32,
+                "value_high": 44.67,
+                "unit": "%",
+                "source": "hzb_20210810_eoi_4015-01/derived_data/hzb_20210810_eoi_4015-01_xrf_layer1_layer_results_2021-11-26T16h02m40s000000us.knc"
+              }
+            ],
+            "Pb": [
+              {
+                "value_low": 16.02,
+                "value_high": 18.82,
+                "unit": "%",
+                "source": "hzb_20210810_eoi_4015-01/derived_data/hzb_20210810_eoi_4015-01_xrf_layer1_layer_results_2021-11-26T16h02m40s000000us.knc"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "review": {
+    "comments": [
+      [],
+      []
+    ],
+    "ratings": [
+      [],
+      []
+    ]
+  }
+}
