@@ -5,8 +5,8 @@ combinatorial library data and make it discoverable in a NOMAD app.
 
 ## Current status
 
-The `.knc` parser, schema package and app entry points are scaffolding only.
-They do not yet ingest or display Kameleont data. Support for library JSON
+The `.knc` parser and app are scaffolding only. They do not yet ingest or
+display Kameleont data. Support for library JSON
 versions 0.2 and 1.0 and for `.knc` process, measurement and derived-data
 datasets is planned.
 
@@ -14,9 +14,9 @@ datasets is planned.
 
 - [Install the plugin](how_to/install_this_plugin.md)
 - [Current usage and limitations](how_to/use_this_plugin.md)
+- [Library schema reference](reference/references.md)
 - [Contribute to the plugin](how_to/contribute_to_this_plugin.md)
 - [Contribute to the documentation](how_to/contribute_to_the_documentation.md)
 
-The tutorial, explanation and reference pages are not yet written. Format
-documentation is available in the repository's `kameleont_lib/documentation`
-directory.
+The tutorial and explanation pages are not yet written. Format documentation is
+available in the repository's `kameleont_lib/documentation` directory.

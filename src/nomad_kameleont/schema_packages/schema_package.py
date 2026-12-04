@@ -1,7 +1,136 @@
-from nomad.metainfo import SchemaPackage
+from ase.data import atomic_numbers
+from nomad.datamodel.data import ArchiveSection, EntryData
+from nomad.datamodel.results import Material, Results
+from nomad.metainfo import JSON, Datetime, MEnum, Quantity, SchemaPackage, SubSection
 
 m_package = SchemaPackage()
 
-# Schemas are added in follow-up issues (library and dataset).
+
+class LibraryIdentifiers(ArchiveSection):
+    library_id = Quantity(type=str)
+    library_name = Quantity(type=str)
+    owner = Quantity(type=str)
+    institute = Quantity(type=str)
+    creation_datetime = Quantity(
+        type=Datetime,
+        description='Creation time, from creation_datetime (0.2) or creation_date (1.0).',
+    )
+    parent = Quantity(type=str, description='Parent library ID, if present.')
+    children = Quantity(type=str, shape=['*'], description='Child library IDs.')
+
+
+class HistoryEvent(ArchiveSection):
+    type = Quantity(type=str, description='Process, measurement, or derived data.')
+    name = Quantity(type=str)
+    datetime = Quantity(
+        type=Datetime, description='Event time, from time (0.2) or datetime (1.0).'
+    )
+    path = Quantity(type=str, description='Original database-relative path.')
+    dataset = Quantity(
+        type=EntryData,
+        description='NOMAD reference to the dataset entry, when resolved.',
+    )
+
+
+class LibraryHistory(ArchiveSection):
+    processes = SubSection(section_def=HistoryEvent, repeats=True)
+    measurements = SubSection(section_def=HistoryEvent, repeats=True)
+    derived_data = SubSection(section_def=HistoryEvent, repeats=True)
+
+
+class PropertyDetermination(ArchiveSection):
+    kind = Quantity(type=MEnum('range', 'list'))
+    value_low = Quantity(type=float)
+    value_high = Quantity(type=float)
+    value = Quantity(
+        type=JSON,
+        description='Discrete values as {"items": [...]}, preserving strings and integers.',
+    )
+    unit = Quantity(type=str, description='Unit as recorded in the source.')
+    source = Quantity(type=str, description='Original source path or free text.')
+    source_reference = Quantity(
+        type=EntryData,
+        description='NOMAD reference to the source entry, when resolved.',
+    )
+
+
+class LayerProperty(ArchiveSection):
+    group = Quantity(type=str, description='Property group, e.g. compositional.')
+    name = Quantity(type=str)
+    sub_key = Quantity(type=str, description='Optional nested key, e.g. an element.')
+    determinations = SubSection(section_def=PropertyDetermination, repeats=True)
+
+
+class LibraryLayer(ArchiveSection):
+    id = Quantity(type=int)
+    type = Quantity(type=str)
+    name = Quantity(type=str)
+    creation_datetime = Quantity(type=Datetime)
+    position = Quantity(type=int)
+    properties = SubSection(section_def=LayerProperty, repeats=True)
+
+
+class LibraryComment(ArchiveSection):
+    comment = Quantity(type=str)
+    author = Quantity(type=str)
+    datetime = Quantity(type=Datetime)
+
+
+class LibraryRating(LibraryComment):
+    rating = Quantity(type=int)
+
+
+class LibraryReview(ArchiveSection):
+    comments = SubSection(section_def=LibraryComment, repeats=True)
+    ratings = SubSection(section_def=LibraryRating, repeats=True)
+
+
+def property_elements(prop, logger):
+    if prop.group != 'compositional':
+        return []
+    if prop.name == 'atomic_percent' and prop.determinations:
+        return [prop.sub_key]
+    if prop.name != 'elements':
+        return []
+    values = []
+    for determination in prop.determinations:
+        if determination.value is None:
+            continue
+        items = determination.value.get('items')
+        if not isinstance(items, list):
+            logger.warning(
+                'Expected a list of element symbols', value=determination.value
+            )
+            continue
+        values.extend(items)
+    return values
+
+
+class KameleontLibrary(EntryData):
+    info_version = Quantity(type=str)
+    identifiers = SubSection(section_def=LibraryIdentifiers)
+    history = SubSection(section_def=LibraryHistory)
+    layers = SubSection(section_def=LibraryLayer, repeats=True)
+    review = SubSection(section_def=LibraryReview)
+
+    def normalize(self, archive, logger):
+        super().normalize(archive, logger)
+        elements = set()
+        for layer in self.layers:
+            for prop in layer.properties:
+                for element in property_elements(prop, logger):
+                    if isinstance(element, str) and element in atomic_numbers:
+                        elements.add(element)
+                    else:
+                        logger.warning('Invalid element symbol', element=element)
+
+        if elements:
+            if archive.results is None:
+                archive.results = Results()
+            if archive.results.material is None:
+                archive.results.material = Material()
+            existing = archive.results.material.elements
+            archive.results.material.elements = sorted(set(existing or []) | elements)
+
 
 m_package.__init_metainfo__()

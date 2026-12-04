@@ -6,9 +6,10 @@ combinatorial library database.
 ## Status and scope
 
 The plugin currently provides entry points for a parser, schema package and app.
-The `.knc` parser is a stub: it does not yet populate an archive. The schema
-package is empty and the app is a placeholder, so the plugin is not yet ready
-to display Kameleont data.
+The `.knc` parser is a stub: it does not yet populate an archive. The library
+schema is available, but the JSON parser and dataset schema are not yet
+implemented and the app is a placeholder. The plugin is not yet ready to
+display Kameleont data.
 
 The intended implementation will support library JSON versions 0.2 and 1.0,
 and `.knc` datasets containing processes, measurements and derived data.
