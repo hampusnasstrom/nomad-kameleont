@@ -9,7 +9,8 @@ def database_root(archive, depth, logger):
         logger.warning('Cannot create Kameleont references without upload metadata')
         return None
     mainfile = PurePosixPath(metadata.mainfile)
-    if mainfile.is_absolute() or '..' in mainfile.parts or len(mainfile.parts) <= depth:
+    # The database root may be the upload root itself (parents[depth - 1] == '.').
+    if mainfile.is_absolute() or '..' in mainfile.parts or len(mainfile.parts) < depth:
         logger.warning(
             'Cannot determine Kameleont database root from mainfile',
             mainfile=metadata.mainfile,

@@ -44,18 +44,19 @@ def reference(mainfile):
     return f'../upload/archive/{generate_entry_id(UPLOAD_ID, mainfile)}#/data'
 
 
-def test_real_fixtures_resolve_across_entries(kameleont_fixture_root):
+@pytest.mark.parametrize('prefix', ['nested/database', ''])
+def test_real_fixtures_resolve_across_entries(kameleont_fixture_root, prefix):
     context = ArchiveContext()
-    prefix = 'nested/database'
+    prefix = f'{prefix}/' if prefix else ''
     library_path = next(kameleont_fixture_root.glob('*/*.json'))
-    library_mainfile = f'{prefix}/{library_path.relative_to(kameleont_fixture_root)}'
+    library_mainfile = f'{prefix}{library_path.relative_to(kameleont_fixture_root)}'
     library = parse_file(
         library_path, library_mainfile, library_parser_entry_point, context
     )
     events = library.m_to_dict()['data']['history']['measurements']
     event = next(item for item in events if item['name'] == 'xrf')
     dataset_path = kameleont_fixture_root / event['path']
-    dataset_mainfile = f'{prefix}/{event["path"]}'
+    dataset_mainfile = f'{prefix}{event["path"]}'
     assert event['dataset'] == reference(dataset_mainfile)
 
     # References can be saved before either target archive exists.
@@ -83,17 +84,17 @@ def test_real_fixtures_resolve_across_entries(kameleont_fixture_root):
                 source = determination.get('source', '')
                 if source.endswith('.knc'):
                     assert determination['source_reference'] == reference(
-                        f'{prefix}/{source}'
+                        f'{prefix}{source}'
                     )
                 else:
                     assert 'source_reference' not in determination
 
     derived_path = next(kameleont_fixture_root.rglob('*xrf_roi_results*.knc'))
-    derived_mainfile = f'{prefix}/{derived_path.relative_to(kameleont_fixture_root)}'
+    derived_mainfile = f'{prefix}{derived_path.relative_to(kameleont_fixture_root)}'
     derived = parse_file(derived_path, derived_mainfile, parser_entry_point, context)
     original = derived.data.original_data_paths[0]
     assert derived.m_to_dict()['data']['original_data'] == [
-        reference(f'{prefix}/{original}')
+        reference(f'{prefix}{original}')
     ]
     assert (
         derived.data.original_data[0].m_resolved()
