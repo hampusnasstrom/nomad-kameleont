@@ -1,18 +1,15 @@
 from nomad.config.models.plugins import ParserEntryPoint
-from pydantic import Field
 
 
-class NewParserEntryPoint(ParserEntryPoint):
-    parameter: int = Field(0, description='Custom configuration parameter')
-
+class KameleontParserEntryPoint(ParserEntryPoint):
     def load(self):
-        from nomad_kameleont.parsers.parser import NewParser
+        from nomad_kameleont.parsers.parser import KameleontParser
 
-        return NewParser(**self.model_dump())
+        return KameleontParser(**self.model_dump())
 
 
-parser_entry_point = NewParserEntryPoint(
-    name='NewParser',
-    description='New parser entry point configuration.',
-    mainfile_name_re=r'.*\.newmainfilename',
+parser_entry_point = KameleontParserEntryPoint(
+    name='KameleontParser',
+    description='Parser for Kameleont combinatorial library data (.knc files).',
+    mainfile_name_re=r'.*\.knc$',
 )

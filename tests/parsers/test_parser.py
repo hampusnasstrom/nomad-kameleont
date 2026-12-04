@@ -2,12 +2,14 @@ import logging
 
 from nomad.datamodel import EntryArchive
 
-from nomad_kameleont.parsers.parser import NewParser
+from nomad_kameleont.parsers import parser_entry_point
+from nomad_kameleont.parsers.parser import KameleontParser
+
+
+def test_entry_point_loads():
+    assert isinstance(parser_entry_point.load(), KameleontParser)
 
 
 def test_parse_file():
-    parser = NewParser()
-    archive = EntryArchive()
-    parser.parse('tests/data/example.out', archive, logging.getLogger())
-
-    assert archive.workflow2.name == 'test'
+    parser = KameleontParser()
+    parser.parse('test.knc', EntryArchive(), logging.getLogger())

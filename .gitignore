@@ -128,3 +128,6 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# Full Kameleont sample data (large, local only); a small subset is committed separately
+tests/data/kameleont_data/

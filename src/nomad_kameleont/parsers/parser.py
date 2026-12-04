@@ -10,16 +10,10 @@ if TYPE_CHECKING:
         BoundLogger,
     )
 
-from nomad.config import config
-from nomad.datamodel.metainfo.workflow import Workflow
 from nomad.parsing.parser import MatchingParser
 
-configuration = config.get_plugin_entry_point(
-    'nomad_kameleont.parsers:parser_entry_point'
-)
 
-
-class NewParser(MatchingParser):
+class KameleontParser(MatchingParser):
     def parse(
         self,
         mainfile: str,
@@ -27,6 +21,5 @@ class NewParser(MatchingParser):
         logger: 'BoundLogger',
         child_archives: dict[str, 'EntryArchive'] = None,
     ) -> None:
-        logger.info('NewParser.parse', parameter=configuration.parameter)
-
-        archive.workflow2 = Workflow(name='test')
+        # Placeholder until the .knc parser is implemented.
+        logger.info('KameleontParser.parse', mainfile=mainfile)
