@@ -7,10 +7,12 @@ combinatorial library database.
 
 The plugin currently provides entry points for a parser, schema package and app.
 The library JSON parser and schema support versions 0.2 and 1.0. The `.knc`
-parser is a stub and the dataset schema and app are not yet implemented. Paths
-in library metadata are retained as source strings; resolving them into NOMAD
-references is planned separately. The plugin is not yet ready to display
-Kameleont data.
+parser records dataset metadata and HDF5 references to arrays in the original
+raw file, without loading or copying array values. It requires upload metadata
+and HDF5-backed netCDF files; invalid or incomplete files fail processing.
+Paths in library and dataset metadata are retained as source strings; resolving
+them into NOMAD entry references is planned separately. The app and array
+visualization are not yet implemented.
 
 The intended implementation will support library JSON versions 0.2 and 1.0,
 and `.knc` datasets containing processes, measurements and derived data.
@@ -42,7 +44,7 @@ ruff check .
 Ruff excludes the legacy `kameleont_lib` reference tools from linting; plugin
 code and tests remain checked. The full local sample data under
 `tests/data/kameleont_data/` is large and ignored by Git. A representative
-committed test subset is planned.
+subset is committed under `tests/data/fixture_v0_2/`.
 
 To preview the documentation, install the development dependencies above and run
 `mkdocs serve`.
