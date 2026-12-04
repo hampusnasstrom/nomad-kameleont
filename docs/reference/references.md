@@ -25,3 +25,18 @@ Normalization adds valid element symbols from the `elements` and
 existing elements. It does not derive aggregate composition from layer ranges.
 Invalid element symbols are logged. Converting source paths to references is
 planned separately; these reference quantities are not populated automatically.
+
+## Kameleont dataset schema
+
+`KameleontDataset` provides metadata for processes, measurements and derived
+data, with comments, ratings, arbitrary attributes, and source-entry references.
+`original_data_paths` retains paths until references can be resolved.
+Coordinates and data arrays use `DatasetArray`, which stores dimension names,
+shape, data type, units and an `HDF5Reference` rather than copying the values.
+
+Use an explicit raw-upload reference such as
+`/uploads/<upload_id>/raw/<library>/<file>.knc#/intensity`. NOMAD's H5Web
+client otherwise treats the `.knc` extension as an archive reference. Array
+sections expose an H5Web signal, but automatic x/y heatmaps and line plots have
+not yet been verified for Kameleont's raw netCDF layout. The `.knc` parser will
+populate this schema in a separate change.
