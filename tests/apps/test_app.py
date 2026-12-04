@@ -47,9 +47,17 @@ def test_schema_names_match_sections():
     assert LIBRARY == KameleontLibrary.m_def.qualified_name()
 
 
+def is_searchable(quantity):
+    # Newer NOMAD resolves schema quantities lazily, older versions register them.
+    resolve = getattr(entry_type, 'get_dynamic_quantity', None)
+    if resolve is not None:
+        return resolve(quantity) is not None
+    return quantity in entry_type.quantities
+
+
 @pytest.mark.parametrize('quantity', app_quantities())
 def test_app_quantity_is_searchable(quantity):
-    assert entry_type.get_dynamic_quantity(quantity) is not None
+    assert is_searchable(quantity)
 
 
 def test_search_context_is_libraries_only():
