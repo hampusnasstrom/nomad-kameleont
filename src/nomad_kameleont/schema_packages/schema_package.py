@@ -15,6 +15,9 @@ from nomad.metainfo import (
 
 m_package = SchemaPackage()
 
+LIBRARY_ENTRY_TYPE = 'Kameleont library'
+DATASET_ENTRY_TYPE = 'Kameleont dataset'
+
 
 class LibraryIdentifiers(ArchiveSection):
     library_id = Quantity(type=str)
@@ -129,6 +132,8 @@ class KameleontLibrary(EntryData):
 
     def normalize(self, archive, logger):
         super().normalize(archive, logger)
+        if archive.metadata is not None:
+            archive.metadata.entry_type = LIBRARY_ENTRY_TYPE
         history = self.history
         if history is not None:
             self.event_count = (
@@ -199,6 +204,11 @@ class KameleontDataset(EntryData):
     attributes = SubSection(section_def=DatasetAttribute, repeats=True)
     coordinates = SubSection(section_def=DatasetArray, repeats=True)
     data_arrays = SubSection(section_def=DatasetArray, repeats=True)
+
+    def normalize(self, archive, logger):
+        super().normalize(archive, logger)
+        if archive.metadata is not None:
+            archive.metadata.entry_type = DATASET_ENTRY_TYPE
 
 
 m_package.__init_metainfo__()

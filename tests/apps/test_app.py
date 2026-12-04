@@ -47,6 +47,14 @@ def test_importing_app():
     assert app.category == 'Use cases'
 
 
+def test_entry_types_match_schema():
+    from nomad_kameleont.apps import DATASET_ENTRY_TYPE, LIBRARY_ENTRY_TYPE
+    from nomad_kameleont.schema_packages import schema_package
+
+    assert LIBRARY_ENTRY_TYPE == schema_package.LIBRARY_ENTRY_TYPE
+    assert DATASET_ENTRY_TYPE == schema_package.DATASET_ENTRY_TYPE
+
+
 def test_schema_names_match_sections():
     assert LIBRARY == KameleontLibrary.m_def.qualified_name()
     assert DATASET == KameleontDataset.m_def.qualified_name()
@@ -58,8 +66,9 @@ def test_app_quantity_is_searchable(quantity):
 
 
 def test_search_context_covers_libraries_and_datasets():
-    query = app.filters_locked['section_defs.definition_qualified_name:any']
-    assert query == [LIBRARY, DATASET]
+    assert app.filters_locked == {
+        'entry_type': ['Kameleont library', 'Kameleont dataset']
+    }
 
 
 def test_default_columns():
