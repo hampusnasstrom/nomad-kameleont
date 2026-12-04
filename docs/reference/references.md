@@ -1,7 +1,8 @@
 # Kameleont library schema
 
 `KameleontLibrary` models library metadata from JSON versions 0.2 and 1.0.
-The JSON parser is not implemented yet.
+The JSON parser selects files with `info_version` and `identifiers.library_id`,
+and rejects unsupported versions.
 
 - `identifiers` stores library ID, name, owner, institute, creation time and
   parent and child IDs. The parser will map `creation_datetime` in 0.2 and
