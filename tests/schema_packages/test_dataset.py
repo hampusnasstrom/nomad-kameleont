@@ -2,9 +2,8 @@ import hashlib
 
 import numpy as np
 import pytest
-from nomad import files
 from nomad.datamodel import EntryArchive, EntryMetadata
-from nomad.datamodel.hdf5 import HDF5Reference
+from nomad.datamodel.hdf5 import HDF5Reference, match_hdf5_reference
 
 from nomad_kameleont.schema_packages.schema_package import (
     DatasetArray,
@@ -66,7 +65,12 @@ def test_raw_hdf5_reference_reads_fixture_without_modifying_it(
         def raw_file(self, name, mode):
             return (kameleont_fixture_root / name).open(mode)
 
-    monkeypatch.setattr(files.UploadFiles, 'get', lambda upload_id: RawFiles())
+    def get_upload_files(archive, path):
+        parsed = match_hdf5_reference(path)
+        assert parsed['upload_id'] == archive.metadata.upload_id
+        return parsed['file_id'], parsed['path'], RawFiles()
+
+    monkeypatch.setattr(HDF5Reference, '_get_upload_files', get_upload_files)
     archive = EntryArchive(metadata=EntryMetadata(upload_id='test-upload'))
     values = HDF5Reference.read_dataset(archive, reference)
     assert isinstance(values, np.ndarray)
