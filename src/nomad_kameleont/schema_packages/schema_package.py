@@ -169,6 +169,10 @@ class DatasetArray(ArchiveSection):
 class KameleontDataset(EntryData):
     type = Quantity(type=MEnum('processes', 'measurements', 'derived_data'))
     library_id = Quantity(type=str)
+    library = Quantity(
+        type=KameleontLibrary,
+        description='NOMAD reference to the dataset library entry.',
+    )
     name = Quantity(type=str)
     datetime = Quantity(type=Datetime)
     operator = Quantity(type=str)
@@ -179,7 +183,7 @@ class KameleontDataset(EntryData):
     original_data_paths = Quantity(
         type=str,
         shape=['*'],
-        description='Original paths pending reference resolution.',
+        description='Original database-relative paths.',
     )
     attributes = SubSection(section_def=DatasetAttribute, repeats=True)
     coordinates = SubSection(section_def=DatasetArray, repeats=True)

@@ -10,9 +10,12 @@ The library JSON parser and schema support versions 0.2 and 1.0. The `.knc`
 parser records dataset metadata and HDF5 references to arrays in the original
 raw file, without loading or copying array values. It requires upload metadata
 and HDF5-backed netCDF files; invalid or incomplete files fail processing.
-Paths in library and dataset metadata are retained as source strings; resolving
-them into NOMAD entry references is planned separately. The app and array
-visualization are not yet implemented.
+Library history, dataset sources and dataset-to-library links use same-upload
+archive references; the original paths remain available. References are derived
+from mainfile paths rather than requiring the target to be processed first. A
+missing target remains unresolved until it is uploaded and processed. Upload
+the database root containing library folders (or keep that layout in a
+subfolder of the upload). The app and array visualization are not yet implemented.
 
 The intended implementation will support library JSON versions 0.2 and 1.0,
 and `.knc` datasets containing processes, measurements and derived data.
