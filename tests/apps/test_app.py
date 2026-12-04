@@ -1,5 +1,9 @@
+import importlib
+
 import pytest
-from nomad.metainfo.elasticsearch_extension import entry_type
+from nomad.metainfo.elasticsearch_extension import (
+    create_dynamic_quantity_annotation,
+)
 
 from nomad_kameleont.apps import (
     LIBRARY,
@@ -48,11 +52,15 @@ def test_schema_names_match_sections():
 
 
 def is_searchable(quantity):
-    # Newer NOMAD resolves schema quantities lazily, older versions register them.
-    resolve = getattr(entry_type, 'get_dynamic_quantity', None)
-    if resolve is not None:
-        return resolve(quantity) is not None
-    return quantity in entry_type.quantities
+    """Resolves `data.<path>#<schema>` in the schema and applies NOMAD's rule for
+    dynamically searchable quantities (scalar, supported type)."""
+    path, schema = quantity.split('#')
+    module_name, class_name = schema.rsplit('.', 1)
+    section = getattr(importlib.import_module(module_name), class_name).m_def
+    *sub_sections, name = path.removeprefix('data.').split('.')
+    for sub_section in sub_sections:
+        section = section.all_sub_sections[sub_section].sub_section
+    return create_dynamic_quantity_annotation(section.all_quantities[name]) is not None
 
 
 @pytest.mark.parametrize('quantity', app_quantities())
