@@ -6,9 +6,8 @@ combinatorial library data and make it discoverable in a NOMAD app.
 ## Current status
 
 The `.knc` parser and app are scaffolding only. They do not yet ingest or
-display Kameleont data. Support for library JSON
-versions 0.2 and 1.0 and for `.knc` process, measurement and derived-data
-datasets is planned.
+display Kameleont data. The library JSON parser supports versions 0.2 and 1.0;
+support for `.knc` process, measurement and derived-data datasets is planned.
 
 ## Getting started
 

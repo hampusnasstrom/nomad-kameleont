@@ -133,6 +133,7 @@ where = ["src"]
 
 [project.entry-points.'nomad.plugin']
 parser_entry_point = "nomad_kameleont.parsers:parser_entry_point"
+library_parser_entry_point = "nomad_kameleont.parsers:library_parser_entry_point"
 schema_package_entry_point = "nomad_kameleont.schema_packages:schema_package_entry_point"
 app_entry_point = "nomad_kameleont.apps:app_entry_point"
 
