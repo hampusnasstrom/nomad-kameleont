@@ -15,7 +15,16 @@ archive references; the original paths remain available. References are derived
 from mainfile paths rather than requiring the target to be processed first. A
 missing target remains unresolved until it is uploaded and processed. Upload
 the database root containing library folders (or keep that layout in a
-subfolder of the upload). The app and array visualization are not yet implemented.
+subfolder of the upload).
+
+The Kameleont app (`/explore/kameleont`) searches library and dataset entries
+together. The menu filters by entry type, institute, owner, library ID, name,
+creation date, elements (periodic table), layer type, event type, event name,
+operator and the events present in a library's history. The results table
+shows library ID, name, owner, creation date and event count by default, and
+the dashboard shows an element periodic table and histograms of institutes,
+owners, event types, event names, creation dates, events per library and layer
+types. Array visualization is not yet implemented.
 
 The intended implementation will support library JSON versions 0.2 and 1.0,
 and `.knc` datasets containing processes, measurements and derived data.

@@ -122,9 +122,20 @@ class KameleontLibrary(EntryData):
     history = SubSection(section_def=LibraryHistory)
     layers = SubSection(section_def=LibraryLayer, repeats=True)
     review = SubSection(section_def=LibraryReview)
+    event_count = Quantity(
+        type=int,
+        description='Number of processes, measurements and derived data events.',
+    )
 
     def normalize(self, archive, logger):
         super().normalize(archive, logger)
+        history = self.history
+        if history is not None:
+            self.event_count = (
+                len(history.processes)
+                + len(history.measurements)
+                + len(history.derived_data)
+            )
         elements = set()
         for layer in self.layers:
             for prop in layer.properties:

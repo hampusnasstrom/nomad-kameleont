@@ -36,6 +36,9 @@ def test_real_02_fixture(kameleont_fixture_root):
     archive.data.normalize(archive, structlog.get_logger())
     assert 'Si' in archive.results.material.elements
     assert 'Br' in archive.results.material.elements
+    assert archive.data.event_count == len(
+        list(kameleont_fixture_root.glob('*/*/*.knc'))
+    )
 
 
 def test_v1_fixture(kameleont_v1_root):
