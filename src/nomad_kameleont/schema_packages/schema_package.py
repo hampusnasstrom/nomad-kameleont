@@ -1,7 +1,17 @@
 from ase.data import atomic_numbers
 from nomad.datamodel.data import ArchiveSection, EntryData
+from nomad.datamodel.hdf5 import HDF5Reference
+from nomad.datamodel.metainfo.annotations import H5WebAnnotation
 from nomad.datamodel.results import Material, Results
-from nomad.metainfo import JSON, Datetime, MEnum, Quantity, SchemaPackage, SubSection
+from nomad.metainfo import (
+    JSON,
+    Datetime,
+    MEnum,
+    Quantity,
+    SchemaPackage,
+    Section,
+    SubSection,
+)
 
 m_package = SchemaPackage()
 
@@ -131,6 +141,49 @@ class KameleontLibrary(EntryData):
                 archive.results.material = Material()
             existing = archive.results.material.elements
             archive.results.material.elements = sorted(set(existing or []) | elements)
+
+
+class DatasetAttribute(ArchiveSection):
+    name = Quantity(type=str)
+    value = Quantity(
+        type=JSON, description='Original attribute value in {"value": ...}.'
+    )
+
+
+class DatasetArray(ArchiveSection):
+    m_def = Section(a_h5web=H5WebAnnotation(signal='values'))
+
+    name = Quantity(type=str)
+    long_name = Quantity(type=str)
+    unit = Quantity(type=str, description='Original unit string.')
+    dimensions = Quantity(type=str, shape=['*'])
+    shape = Quantity(type=int, shape=['*'])
+    dtype = Quantity(type=str)
+    values = Quantity(
+        type=HDF5Reference,
+        description='Reference to the dataset in the original raw .knc file.',
+    )
+    attributes = SubSection(section_def=DatasetAttribute, repeats=True)
+
+
+class KameleontDataset(EntryData):
+    type = Quantity(type=MEnum('processes', 'measurements', 'derived_data'))
+    library_id = Quantity(type=str)
+    name = Quantity(type=str)
+    datetime = Quantity(type=Datetime)
+    operator = Quantity(type=str)
+    importing_user = Quantity(type=str)
+    comments = SubSection(section_def=LibraryComment, repeats=True)
+    ratings = SubSection(section_def=LibraryRating, repeats=True)
+    original_data = Quantity(type=EntryData, shape=['*'])
+    original_data_paths = Quantity(
+        type=str,
+        shape=['*'],
+        description='Original paths pending reference resolution.',
+    )
+    attributes = SubSection(section_def=DatasetAttribute, repeats=True)
+    coordinates = SubSection(section_def=DatasetArray, repeats=True)
+    data_arrays = SubSection(section_def=DatasetArray, repeats=True)
 
 
 m_package.__init_metainfo__()
