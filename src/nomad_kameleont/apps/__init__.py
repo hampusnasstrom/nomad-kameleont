@@ -17,9 +17,8 @@ from nomad.config.models.ui import (
 
 SCHEMA_MODULE = 'nomad_kameleont.schema_packages.schema_package'
 LIBRARY = f'{SCHEMA_MODULE}.KameleontLibrary'
-DATASET = f'{SCHEMA_MODULE}.KameleontDataset'
 
-# Search quantity names for the library and dataset entries.
+# Search quantity names for the library entries.
 INSTITUTE = f'data.identifiers.institute#{LIBRARY}'
 OWNER = f'data.identifiers.owner#{LIBRARY}'
 LIBRARY_ID = f'data.identifiers.library_id#{LIBRARY}'
@@ -31,12 +30,6 @@ MEASUREMENT_NAMES = f'data.history.measurements.name#{LIBRARY}'
 DERIVED_DATA_NAMES = f'data.history.derived_data.name#{LIBRARY}'
 LAYER_TYPE = f'data.layers.type#{LIBRARY}'
 ELEMENTS = 'results.material.elements'
-
-DATASET_LIBRARY_ID = f'data.library_id#{DATASET}'
-DATASET_TYPE = f'data.type#{DATASET}'
-DATASET_NAME = f'data.name#{DATASET}'
-DATASET_DATETIME = f'data.datetime#{DATASET}'
-DATASET_OPERATOR = f'data.operator#{DATASET}'
 
 # The widget grid has a different number of columns for each breakpoint.
 GRID_COLUMNS = {'sm': 12, 'md': 18, 'lg': 24, 'xl': 30, 'xxl': 36}
@@ -61,19 +54,18 @@ app_entry_point = AppEntryPoint(
         label='Kameleont',
         path='kameleont',
         category='Use cases',
-        description='Explore combinatorial thin-film libraries and their datasets.',
+        description='Explore Kameleont combinatorial thin-film libraries.',
         readme=(
-            'Search Kameleont combinatorial libraries together with their '
-            'processes, measurements and derived data. Use the periodic table '
+            'Search Kameleont combinatorial libraries. Use the periodic table '
             'to find libraries containing specific elements, and the menu on '
-            'the left to filter by owner, institute, event type, event name, '
-            'operator or layer type.'
+            'the left to filter by owner, institute, layer type or the '
+            'processes, measurements and derived data in the library history.'
         ),
         search_quantities=SearchQuantities(
-            include=[f'data.*#{LIBRARY}', f'data.*#{DATASET}', 'results.material.*']
+            include=[f'data.*#{LIBRARY}', 'results.material.*']
         ),
         # EntryData.normalize sets entry_type to the section name.
-        filters_locked={'entry_type': ['KameleontLibrary', 'KameleontDataset']},
+        filters_locked={'entry_type': 'KameleontLibrary'},
         columns=[
             Column(search_quantity=LIBRARY_ID, label='Library ID', selected=True),
             Column(search_quantity=LIBRARY_NAME, label='Name', selected=True),
@@ -85,12 +77,6 @@ app_entry_point = AppEntryPoint(
                 selected=True,
             ),
             Column(search_quantity=EVENT_COUNT, label='Events', selected=True),
-            Column(search_quantity=DATASET_LIBRARY_ID, label='Dataset library'),
-            Column(search_quantity=DATASET_TYPE, label='Event type'),
-            Column(search_quantity=DATASET_NAME, label='Event name'),
-            Column(search_quantity=DATASET_DATETIME, label='Event date'),
-            Column(search_quantity=DATASET_OPERATOR, label='Operator'),
-            Column(search_quantity='entry_type', label='Entry type'),
             Column(search_quantity='upload_create_time', label='Upload time'),
         ],
         menu=Menu(
@@ -100,12 +86,6 @@ app_entry_point = AppEntryPoint(
                 Menu(
                     title='Library',
                     items=[
-                        MenuItemTerms(
-                            search_quantity='entry_type',
-                            title='Entry type',
-                            show_input=False,
-                            options=2,
-                        ),
                         MenuItemTerms(
                             search_quantity=INSTITUTE, title='Institute', options=8
                         ),
@@ -139,38 +119,6 @@ app_entry_point = AppEntryPoint(
                     items=[
                         MenuItemTerms(
                             search_quantity=LAYER_TYPE, title='Layer type', options=8
-                        ),
-                    ],
-                ),
-                Menu(
-                    title='Events',
-                    items=[
-                        MenuItemTerms(
-                            search_quantity=DATASET_TYPE,
-                            title='Event type',
-                            show_input=False,
-                            options=3,
-                        ),
-                        MenuItemTerms(
-                            search_quantity=DATASET_NAME,
-                            title='Event name',
-                            options=10,
-                        ),
-                        MenuItemTerms(
-                            search_quantity=DATASET_OPERATOR,
-                            title='Operator',
-                            options=8,
-                        ),
-                        MenuItemTerms(
-                            search_quantity=DATASET_LIBRARY_ID,
-                            title='Library of event',
-                            options=0,
-                        ),
-                        MenuItemHistogram(
-                            x=DATASET_DATETIME,
-                            title='Event date',
-                            n_bins=30,
-                            autorange=True,
                         ),
                     ],
                 ),
@@ -216,14 +164,13 @@ app_entry_point = AppEntryPoint(
                     layout=layout(x=9, y=0, w=3, h=4),
                 ),
                 WidgetTerms(
-                    title='Event types',
-                    search_quantity=DATASET_TYPE,
-                    show_input=False,
+                    title='Processes',
+                    search_quantity=PROCESS_NAMES,
                     layout=layout(x=6, y=4, w=3, h=4),
                 ),
                 WidgetTerms(
-                    title='Event names',
-                    search_quantity=DATASET_NAME,
+                    title='Measurements',
+                    search_quantity=MEASUREMENT_NAMES,
                     layout=layout(x=9, y=4, w=3, h=4),
                 ),
                 WidgetHistogram(

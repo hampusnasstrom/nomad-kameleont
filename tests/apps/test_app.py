@@ -2,14 +2,10 @@ import pytest
 from nomad.metainfo.elasticsearch_extension import entry_type
 
 from nomad_kameleont.apps import (
-    DATASET,
     LIBRARY,
     app_entry_point,
 )
-from nomad_kameleont.schema_packages.schema_package import (
-    KameleontDataset,
-    KameleontLibrary,
-)
+from nomad_kameleont.schema_packages.schema_package import KameleontLibrary
 
 app = app_entry_point.app
 
@@ -49,7 +45,6 @@ def test_importing_app():
 
 def test_schema_names_match_sections():
     assert LIBRARY == KameleontLibrary.m_def.qualified_name()
-    assert DATASET == KameleontDataset.m_def.qualified_name()
 
 
 @pytest.mark.parametrize('quantity', app_quantities())
@@ -57,10 +52,8 @@ def test_app_quantity_is_searchable(quantity):
     assert entry_type.get_dynamic_quantity(quantity) is not None
 
 
-def test_search_context_covers_libraries_and_datasets():
-    assert app.filters_locked == {
-        'entry_type': [KameleontLibrary.m_def.name, KameleontDataset.m_def.name]
-    }
+def test_search_context_is_libraries_only():
+    assert app.filters_locked == {'entry_type': KameleontLibrary.m_def.name}
 
 
 def test_default_columns():
@@ -79,9 +72,7 @@ def test_filters_requested_in_issue_are_available():
         'Institute',
         'Owner',
         'Library ID',
-        'Event type',
-        'Event name',
-        'Operator',
+        'Has measurement',
         'Layer type',
     }
     assert expected <= titles
@@ -94,7 +85,7 @@ def test_dashboard_widgets():
     searched = {widget_quantities(widget) for widget in app.dashboard.widgets}
     assert {
         'results.material.elements',
-        f'data.type#{DATASET}',
+        f'data.history.measurements.name#{LIBRARY}',
         f'data.identifiers.institute#{LIBRARY}',
     } <= searched
     for widget in app.dashboard.widgets:

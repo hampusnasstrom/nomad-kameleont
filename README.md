@@ -17,14 +17,14 @@ missing target remains unresolved until it is uploaded and processed. Upload
 the database root containing library folders (or keep that layout in a
 subfolder of the upload).
 
-The Kameleont app (`/explore/kameleont`) searches library and dataset entries
-together. The menu filters by entry type, institute, owner, library ID, name,
-creation date, elements (periodic table), layer type, event type, event name,
-operator and the events present in a library's history. The results table
-shows library ID, name, owner, creation date and event count by default, and
-the dashboard shows an element periodic table and histograms of institutes,
-owners, event types, event names, creation dates, events per library and layer
-types. Array visualization is not yet implemented.
+The Kameleont app (`/explore/kameleont`) searches library entries only; an app
+for datasets can be added separately. The menu filters by institute, owner,
+library ID, name, creation date, elements (periodic table), layer type and the
+processes, measurements and derived data in a library's history. The results
+table shows library ID, name, owner, creation date and event count by default,
+and the dashboard shows a periodic table and histograms of institutes, owners,
+processes, measurements, creation dates, events per library and layer types.
+Array visualization is not yet implemented.
 
 The intended implementation will support library JSON versions 0.2 and 1.0,
 and `.knc` datasets containing processes, measurements and derived data.
