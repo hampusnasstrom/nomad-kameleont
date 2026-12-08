@@ -14,7 +14,7 @@ classifiers = [
 ]
 name = "nomad-kameleont"
 description = "NOMAD plugin for ingesting data from the Kameleont combinatorial library database."
-version = "0.1.0"
+version = ["version"]
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
@@ -140,3 +140,5 @@ app_entry_point = "nomad_kameleont.apps:app_entry_point"
 [tool.cruft]
 # Avoid updating workflow files, this leads to permissions issues
 skip = [".github/*"]
+
+[tool.setuptools_scm]
