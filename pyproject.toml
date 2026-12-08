@@ -14,7 +14,7 @@ classifiers = [
 ]
 name = "nomad-kameleont"
 description = "NOMAD plugin for ingesting data from the Kameleont combinatorial library database."
-version = ["version"]
+dynamic = ["version"]
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
