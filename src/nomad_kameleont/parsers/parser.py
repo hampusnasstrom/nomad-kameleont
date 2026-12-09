@@ -5,11 +5,18 @@ import numpy as np
 from nomad.parsing.parser import MatchingParser
 from xarray.backends import NetCDF4DataStore
 
+from nomad_kameleont.parsers.pvd import (
+    build_steps,
+    is_pvd,
+    read_arrays,
+    source_materials,
+)
 from nomad_kameleont.parsers.references import database_root, entry_reference
 from nomad_kameleont.schema_packages.schema_package import (
     DATASET_CLASSES,
     DatasetArray,
     DatasetAttribute,
+    KameleontThermalEvaporation,
     LibraryComment,
     LibraryRating,
 )
@@ -113,7 +120,20 @@ class KameleontParser(MatchingParser):
                 raise ValueError(
                     f'Unsupported Kameleont dataset type: {dataset_type!r}'
                 )
-            archive.data = DATASET_CLASSES[dataset_type](
+            dataset_class = DATASET_CLASSES[dataset_type]
+            extra = {}
+            materials = (
+                source_materials(variables)
+                if dataset_type == 'processes' and is_pvd(attrs.get('name'))
+                else {}
+            )
+            if materials:
+                dataset_class = KameleontThermalEvaporation
+                extra['steps'] = build_steps(
+                    read_arrays(variables, materials), materials, logger
+                )
+            archive.data = dataset_class(
+                **extra,
                 **{
                     name: attrs[name]
                     for name in (
