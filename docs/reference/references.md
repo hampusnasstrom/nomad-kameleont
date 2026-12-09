@@ -42,7 +42,8 @@ The parser picks the schema from the file's `type` attribute:
 | `measurements` | `KameleontMeasurement` | `Measurement` |
 | `derived_data` | `KameleontAnalysis` | `Analysis` |
 
-The shared content lives in `KameleontDatasetBase`. It provides metadata with comments, ratings, arbitrary attributes, and source-entry references.
+`KameleontDataset` is deprecated and only kept so older archives load; reprocess
+uploads to migrate them. The shared content lives in `KameleontDatasetBase`. It provides metadata with comments, ratings, arbitrary attributes, and source-entry references.
 `original_data_paths` retains paths until references can be resolved.
 Coordinates and data arrays use `DatasetArray`, which stores dimension names,
 shape, data type, units and an `HDF5Reference` rather than copying the values.

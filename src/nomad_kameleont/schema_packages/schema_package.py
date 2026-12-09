@@ -256,6 +256,17 @@ class KameleontAnalysis(KameleontDatasetBase, Analysis, EntryData):
         super().normalize(archive, logger)
 
 
+class KameleontDataset(KameleontDatasetBase, EntryData):
+    """Deprecated: kept only so archives created before the split can be read.
+
+    The parser no longer creates this section; reprocess the upload to migrate.
+    """
+
+    m_def = Section()
+    name = Quantity(type=str)
+    datetime = Quantity(type=Datetime)
+
+
 DATASET_CLASSES = {
     'processes': KameleontProcess,
     'measurements': KameleontMeasurement,

@@ -121,3 +121,10 @@ def test_normalize_analysis_inputs_from_original_data():
     source = KameleontProcess(name='source')
     data = _normalized('derived_data', original_data=[source])
     assert [i.reference for i in data.inputs] == [source]
+
+
+def test_legacy_dataset_section_still_loads():
+    from nomad_kameleont.schema_packages.schema_package import KameleontDataset
+
+    data = KameleontDataset(type='processes', name='old')
+    assert KameleontDataset.m_from_dict(data.m_to_dict()).name == 'old'
