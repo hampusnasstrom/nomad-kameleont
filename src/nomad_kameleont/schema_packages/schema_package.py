@@ -19,6 +19,7 @@ from nomad.metainfo import (
     SubSection,
 )
 from nomad_material_processing.combinatorial import CombinatorialLibrary
+from nomad_material_processing.vapor_deposition.pvd.thermal import ThermalEvaporation
 
 m_package = SchemaPackage()
 
@@ -229,6 +230,13 @@ class KameleontDatasetBase(ArchiveSection):
 
 class KameleontProcess(KameleontDatasetBase, Process, EntryData):
     """A process listed under `processes` in the library history."""
+
+    m_def = Section()
+    type = Quantity(type=MEnum('processes'), default='processes')
+
+
+class KameleontThermalEvaporation(KameleontDatasetBase, ThermalEvaporation, EntryData):
+    """A thermal evaporation (PVD) process listed under `processes`."""
 
     m_def = Section()
     type = Quantity(type=MEnum('processes'), default='processes')
