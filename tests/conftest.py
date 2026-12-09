@@ -19,11 +19,3 @@ def local_kameleont_data():
     if not path.is_dir():
         pytest.skip('Full local Kameleont sample data is not available')
     return path
-
-
-@pytest.fixture(autouse=True)
-def no_library_search(monkeypatch):
-    # CombinatorialLibrary.plot queries the search index, which is unavailable.
-    from nomad_material_processing.combinatorial import CombinatorialLibrary
-
-    monkeypatch.setattr(CombinatorialLibrary, 'plot', lambda *args, **kwargs: None)

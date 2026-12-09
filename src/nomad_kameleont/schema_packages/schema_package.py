@@ -128,6 +128,13 @@ class KameleontLibrary(CombinatorialLibrary):
         description='Number of processes, measurements and derived data events.',
     )
 
+    def plot(self, archive, logger):
+        # The inherited plot queries the search index as the main author, which
+        # is unavailable when normalizing locally.
+        if archive.metadata is None or archive.metadata.main_author is None:
+            return
+        super().plot(archive, logger)
+
     def normalize(self, archive, logger):
         identifiers = self.identifiers
         if identifiers is not None:

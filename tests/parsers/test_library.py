@@ -126,3 +126,9 @@ def test_library_is_combinatorial_library(kameleont_fixture_root):
     assert data.lab_id == data.identifiers.library_id
     assert data.name in (data.identifiers.library_name, data.identifiers.library_id)
     assert data.datetime == data.identifiers.creation_datetime
+
+
+def test_normalize_without_main_author_skips_plot(kameleont_fixture_root):
+    archive = parse_file(next(kameleont_fixture_root.glob('*/*.json')))
+    archive.data.normalize(archive, structlog.get_logger())
+    assert archive.data.figures == []
