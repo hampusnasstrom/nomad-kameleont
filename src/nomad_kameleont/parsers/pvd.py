@@ -13,7 +13,6 @@ from nomad_material_processing.vapor_deposition.general import (
 from nomad_material_processing.vapor_deposition.pvd.general import (
     ImpingingFlux,
     PVDSampleParameters,
-    SourcePower,
 )
 from nomad_material_processing.vapor_deposition.pvd.thermal import (
     ThermalEvaporationHeater,
@@ -30,6 +29,7 @@ DISTANCE_TO_SOURCE = float(np.linalg.norm([41.54e-3, 26.06e-3, 201.12e-3]))
 SOURCE_TEMPERATURE = re.compile(r'^(\d+)_-_(.+)_t$')
 LONG_NAME = re.compile(r'^(\d+) - (\S+) T$')
 MERGE_WINDOW = 5  # seconds
+OPEN_THRESHOLD = 0.5
 
 
 def is_pvd(name):
@@ -53,29 +53,39 @@ def _key(number, material, suffix):
     return f'{number}_-_{material.lower()}_{suffix}'
 
 
-def _mode_nonzero(values):
-    unique, counts = np.unique(values, return_counts=True)
-    return bool(np.any(unique[counts == counts.max()] != 0))
+def _mode_open(values):
+    unique, counts = np.unique(_is_open(values), return_counts=True)
+    return bool(np.any(unique[counts == counts.max()]))
 
 
 def _shutters(data, materials, logger):
-    """Shutter variable of the QCM monitoring each source, if it can be resolved."""
-    qcm_by_film = {int(data[f'{qcm[:-2]}_filmnam_{qcm[-1]}'][0]): qcm for qcm in QCMS}
+    """Shutter variables of the QCMs monitoring the sources that can be resolved."""
+    qcm_by_film = {}
+    for qcm in QCMS:
+        film = data.get(f'{qcm[:-2]}_filmnam_{qcm[-1]}')
+        if film is not None and len(film):
+            qcm_by_film[int(film[0])] = qcm
     shutters = []
     for material in materials.values():
         qcm = qcm_by_film.get(FILM_NUMBERS.get(material))
-        if qcm is None:
-            logger.warning('No QCM found for source material', material=material)
-            return []
-        shutters.append(f'{qcm[:-2]}_shtsrc_{qcm[-1]}')
+        shutter = qcm and f'{qcm[:-2]}_shtsrc_{qcm[-1]}'
+        if shutter in data:
+            shutters.append(shutter)
+        else:
+            logger.warning('No shutter found for source material', material=material)
     return shutters
+
+
+def _is_open(values):
+    # Intermediate readings (e.g. 0.28) are transients, not an open shutter.
+    return np.asarray(values) >= OPEN_THRESHOLD
 
 
 def step_boundaries(time, data, shutters):
     boundaries = []
     for shutter in shutters:
-        values = data[shutter]
-        switches = np.flatnonzero(np.r_[True, np.diff(values) != 0])
+        values = _is_open(data[shutter])
+        switches = np.flatnonzero(np.r_[True, np.diff(values.astype(int)) != 0])
         for switch_time in time[switches]:
             if not any(abs(t - switch_time) < MERGE_WINDOW for t in boundaries):
                 boundaries.append(switch_time)
@@ -108,9 +118,6 @@ def _source(data, number, material, rows, time):
                 value=data[_key(number, material, 't')][rows] + 273.15,
                 time=time[rows],
             ),
-            power=SourcePower(
-                value=data[_key(number, material, 'aout')][rows], time=time[rows]
-            ),
         ),
     )
 
@@ -123,6 +130,11 @@ def build_steps(data, materials, logger):
     any source switches. The time axis is the file's `time` coordinate shifted to
     start at zero, since `process_time_in_seconds` is zero in these files.
     """
+    materials = {
+        number: material
+        for number, material in materials.items()
+        if all(_key(number, material, s) in data for s in ('pv', 'tsp', 't'))
+    }
     time = np.asarray(data['time'], dtype=float)
     time = time - time[0]
     shutters = _shutters(data, materials, logger)
@@ -135,12 +147,12 @@ def build_steps(data, materials, logger):
         rows = (time >= start) & ((time <= end) if last else (time < end))
         if not rows.any():
             continue
-        depositing = any(_mode_nonzero(data[s][rows]) for s in shutters)
+        depositing = any(_mode_open(data[s][rows]) for s in shutters)
         if depositing:
             deposition += 1
             name = f'deposition {deposition}'
         else:
-            name = 'pre' if not steps else 'post'
+            name = 'post' if deposition else 'pre'
         steps.append(
             ThermalEvaporationStep(
                 name=name,
@@ -178,7 +190,7 @@ def read_arrays(variables, materials):
     """Reads only the variables needed by `build_steps`."""
     names = {'time', 'substrate_pv', 'substrate_tsp', 'vacuum_pressure2'}
     for number, material in materials.items():
-        names.update(_key(number, material, s) for s in ('pv', 'tsp', 't', 'aout'))
+        names.update(_key(number, material, s) for s in ('pv', 'tsp', 't'))
     for qcm in QCMS:
         names.add(f'{qcm[:-2]}_filmnam_{qcm[-1]}')
         names.add(f'{qcm[:-2]}_shtsrc_{qcm[-1]}')

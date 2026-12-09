@@ -51,7 +51,6 @@ values; all other arrays stay as `HDF5Reference`s.
 | Kameleont variables | `ThermalEvaporation` field |
 |---|---|
 | `<n>_-_<material>_t` | `sources/vapor_source/temperature` (°C to K) |
-| `<n>_-_<material>_aout` | `sources/vapor_source/power` (heater output, in %) |
 | `<n>_-_<material>_pv`, `_tsp` | `sources/impinging_flux` value and set value (× 1e-6) |
 | `substrate_pv`, `substrate_tsp` | `sample_parameters/substrate_temperature` (°C to K) |
 | `vacuum_pressure2` | `environment/pressure` (mbar to Pa) |
@@ -61,9 +60,11 @@ The source material comes from the variable's `long_name` (e.g. `1 - CsBr T`).
 The QCM that monitors a source is found by matching `qcm*_filmnam_*` to a film
 number per material (PbI2=1, CsI=2, CsBr=3, PbBr2=4, SnI2=5). Steps are split
 wherever a monitored shutter (`qcm*_shtsrc_*`) switches (switches within 5 s are
-merged) and are named `pre`, `deposition n` or `post`. If a source has no matching
-QCM, a single step is created. The step logic follows the reader in
-`hzb-combinatorial-libraries-plugin`. The raw arrays remain in `data_arrays`.
+merged) and are named `deposition n`, or `pre`/`post` before/after the first deposition. Sources without a matching QCM are ignored
+for splitting; if none match, a single step is created. The step logic follows the reader in
+`hzb-combinatorial-libraries-plugin`. The raw arrays remain in `data_arrays`. The heater output `aout` is a percentage,
+not a power in watts, so it is only available there.
+Shutter values below 0.5 count as closed.
 
 The shared content lives in `KameleontDatasetBase`. It provides metadata with comments, ratings, arbitrary attributes, and source-entry references.
 `original_data_paths` retains paths until references can be resolved.

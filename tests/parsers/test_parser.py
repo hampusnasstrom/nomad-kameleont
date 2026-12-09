@@ -241,3 +241,14 @@ def test_local_pvd_files_have_depositions(local_kameleont_data):
     for path in files:
         data = parse_file(path, local_kameleont_data).data
         assert any(step.creates_new_thin_film for step in data.steps)
+
+
+def test_build_steps_ignores_transient_shutter_and_missing_channels():
+    from nomad_kameleont.parsers.pvd import build_steps
+
+    shutter = [0] * 10 + [0.28] * 5 + [0] * 10 + [1] * 10
+    data = synthetic_pvd_arrays(shutter)
+    del data['qcm1_filmnam_1']
+    steps = build_steps(data, {1: 'CsBr', 2: 'Unknown'}, structlog.get_logger())
+    assert [s.name for s in steps] == ['pre', 'deposition 1']
+    assert steps[0].sources[0].vapor_source.power is None
