@@ -12,6 +12,7 @@ from nomad.metainfo import (
     Section,
     SubSection,
 )
+from nomad_material_processing.combinatorial import CombinatorialLibrary
 
 m_package = SchemaPackage()
 
@@ -116,7 +117,7 @@ def property_elements(prop, logger):
     return values
 
 
-class KameleontLibrary(EntryData):
+class KameleontLibrary(CombinatorialLibrary):
     info_version = Quantity(type=str)
     identifiers = SubSection(section_def=LibraryIdentifiers)
     history = SubSection(section_def=LibraryHistory)
@@ -128,6 +129,11 @@ class KameleontLibrary(EntryData):
     )
 
     def normalize(self, archive, logger):
+        identifiers = self.identifiers
+        if identifiers is not None:
+            self.name = self.name or identifiers.library_name or identifiers.library_id
+            self.lab_id = self.lab_id or identifiers.library_id
+            self.datetime = self.datetime or identifiers.creation_datetime
         super().normalize(archive, logger)
         history = self.history
         if history is not None:

@@ -4,6 +4,11 @@
 The JSON parser selects files with `info_version` and `identifiers.library_id`,
 and rejects unsupported versions.
 
+`KameleontLibrary` inherits from `CombinatorialLibrary` in `nomad-material-processing`.
+During normalization the inherited `name`, `lab_id` and `datetime` are filled
+from `identifiers.library_name`, `identifiers.library_id` and
+`identifiers.creation_datetime` when not already set.
+
 - `identifiers` stores library ID, name, owner, institute, creation time and
   parent and child IDs. The parser will map `creation_datetime` in 0.2 and
   `creation_date` in 1.0 to `creation_datetime`.

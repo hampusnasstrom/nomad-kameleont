@@ -1,7 +1,7 @@
 from unittest.mock import Mock, call
 
 import structlog
-from nomad.datamodel import EntryArchive
+from nomad.datamodel import EntryArchive, EntryMetadata
 from nomad.datamodel.results import Material, Results
 
 from nomad_kameleont.schema_packages.schema_package import (
@@ -129,7 +129,9 @@ def test_normalize_elements_preserves_existing_and_is_idempotent():
         ]
     )
     archive = EntryArchive(
-        data=data, results=Results(material=Material(elements=['C']))
+        data=data,
+        metadata=EntryMetadata(entry_name='test.archive.json'),
+        results=Results(material=Material(elements=['C'])),
     )
     data.normalize(archive, structlog.get_logger())
     assert archive.results.material.elements == ['C', 'O', 'Pb', 'Si']
@@ -159,7 +161,9 @@ def test_normalize_invalid_elements_logs_warning():
             )
         ]
     )
-    archive = EntryArchive(data=data)
+    archive = EntryArchive(
+        data=data, metadata=EntryMetadata(entry_name='test.archive.json')
+    )
     logger = Mock()
     data.normalize(archive, logger)
     assert archive.results.material.elements == ['Si']
@@ -170,6 +174,8 @@ def test_normalize_invalid_elements_logs_warning():
 
 
 def test_normalize_no_elements_does_not_create_material():
-    archive = EntryArchive(data=KameleontLibrary())
+    archive = EntryArchive(
+        data=KameleontLibrary(), metadata=EntryMetadata(entry_name='test.archive.json')
+    )
     archive.data.normalize(archive, structlog.get_logger())
     assert archive.results.material is None
