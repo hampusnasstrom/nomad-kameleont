@@ -2,7 +2,7 @@ import json
 
 import pytest
 import structlog
-from nomad.datamodel import EntryArchive
+from nomad.datamodel import EntryArchive, EntryMetadata
 
 from nomad_kameleont.parsers import library_parser_entry_point
 from nomad_kameleont.schema_packages.schema_package import KameleontLibrary
@@ -10,7 +10,7 @@ from nomad_kameleont.schema_packages.schema_package import KameleontLibrary
 
 def parse_file(path):
     parser = library_parser_entry_point.load()
-    archive = EntryArchive()
+    archive = EntryArchive(metadata=EntryMetadata(entry_name='test.archive.json'))
     parser.parse(str(path), archive, structlog.get_logger())
     return archive
 
@@ -114,3 +114,21 @@ def test_v1_history_and_numeric_list(tmp_path):
     data = parse_file(path).data
     assert data.history.measurements[0].datetime.isoformat().startswith('2021-01-02')
     assert data.layers[0].properties[0].determinations[0].value == {'items': [1, 2]}
+
+
+def test_library_is_combinatorial_library(kameleont_fixture_root):
+    from nomad_material_processing.combinatorial import CombinatorialLibrary
+
+    assert issubclass(KameleontLibrary, CombinatorialLibrary)
+    archive = parse_file(next(kameleont_fixture_root.glob('*/*.json')))
+    data = archive.data
+    data.normalize(archive, structlog.get_logger())
+    assert data.lab_id == data.identifiers.library_id
+    assert data.name in (data.identifiers.library_name, data.identifiers.library_id)
+    assert data.datetime == data.identifiers.creation_datetime
+
+
+def test_normalize_without_main_author_skips_plot(kameleont_fixture_root):
+    archive = parse_file(next(kameleont_fixture_root.glob('*/*.json')))
+    archive.data.normalize(archive, structlog.get_logger())
+    assert archive.data.figures == []
