@@ -12,7 +12,7 @@ from xarray.backends.netCDF4_ import NetCDF4ArrayWrapper
 
 from nomad_kameleont.parsers import parser_entry_point
 from nomad_kameleont.parsers.parser import KameleontParser
-from nomad_kameleont.schema_packages.schema_package import KameleontDataset
+from nomad_kameleont.schema_packages.schema_package import DATASET_CLASSES
 
 
 def parse_file(path, root):
@@ -42,7 +42,7 @@ def test_all_fixtures_without_reading_arrays(kameleont_fixture_root, monkeypatch
     for path in files:
         before = hashlib.sha256(path.read_bytes()).digest()
         data = parse_file(path, kameleont_fixture_root).data
-        assert isinstance(data, KameleontDataset)
+        assert type(data) is DATASET_CLASSES[path.parent.name]
         assert data.type == path.parent.name
         assert data.library_id == path.parent.parent.name
         assert data.datetime is not None
@@ -128,7 +128,9 @@ def test_review_and_original_paths(tmp_path):
 
 def test_invalid_review_fails(tmp_path):
     path = tmp_path / 'invalid-review.knc'
-    xr.Dataset(attrs={'comments': '{invalid'}).to_netcdf(path, engine='netcdf4')
+    xr.Dataset(attrs={'type': 'processes', 'comments': '{invalid'}).to_netcdf(
+        path, engine='netcdf4'
+    )
     with pytest.raises(json.JSONDecodeError):
         parse_file(path, tmp_path)
 

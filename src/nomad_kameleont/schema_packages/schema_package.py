@@ -2,6 +2,12 @@ from ase.data import atomic_numbers
 from nomad.datamodel.data import ArchiveSection, EntryData
 from nomad.datamodel.hdf5 import HDF5Reference
 from nomad.datamodel.metainfo.annotations import H5WebAnnotation
+from nomad.datamodel.metainfo.basesections.v2 import (
+    Analysis,
+    Measurement,
+    Process,
+    SectionReference,
+)
 from nomad.datamodel.results import Material, Results
 from nomad.metainfo import (
     JSON,
@@ -190,15 +196,15 @@ class DatasetArray(ArchiveSection):
     attributes = SubSection(section_def=DatasetAttribute, repeats=True)
 
 
-class KameleontDataset(EntryData):
+class KameleontDatasetBase(ArchiveSection):
+    """Content shared by all Kameleont datasets, independent of the dataset type."""
+
     type = Quantity(type=MEnum('processes', 'measurements', 'derived_data'))
     library_id = Quantity(type=str)
     library = Quantity(
         type=KameleontLibrary,
         description='NOMAD reference to the dataset library entry.',
     )
-    name = Quantity(type=str)
-    datetime = Quantity(type=Datetime)
     operator = Quantity(type=str)
     importing_user = Quantity(type=str)
     comments = SubSection(section_def=LibraryComment, repeats=True)
@@ -212,6 +218,49 @@ class KameleontDataset(EntryData):
     attributes = SubSection(section_def=DatasetAttribute, repeats=True)
     coordinates = SubSection(section_def=DatasetArray, repeats=True)
     data_arrays = SubSection(section_def=DatasetArray, repeats=True)
+
+    def normalize(self, archive, logger):
+        if not self.description:
+            comments = [c.comment for c in self.comments if c.comment]
+            if comments:
+                self.description = '\n'.join(comments)
+        super().normalize(archive, logger)
+
+
+class KameleontProcess(KameleontDatasetBase, Process, EntryData):
+    """A process listed under `processes` in the library history."""
+
+    m_def = Section()
+    type = Quantity(type=MEnum('processes'), default='processes')
+
+
+class KameleontMeasurement(KameleontDatasetBase, Measurement, EntryData):
+    """A measurement listed under `measurements` in the library history."""
+
+    m_def = Section()
+    type = Quantity(type=MEnum('measurements'), default='measurements')
+
+
+class KameleontAnalysis(KameleontDatasetBase, Analysis, EntryData):
+    """Derived data listed under `derived_data` in the library history."""
+
+    m_def = Section()
+    type = Quantity(type=MEnum('derived_data'), default='derived_data')
+
+    def normalize(self, archive, logger):
+        if not self.inputs:
+            self.inputs = [
+                SectionReference(name=f'original data {index}', reference=reference)
+                for index, reference in enumerate(self.original_data, start=1)
+            ]
+        super().normalize(archive, logger)
+
+
+DATASET_CLASSES = {
+    'processes': KameleontProcess,
+    'measurements': KameleontMeasurement,
+    'derived_data': KameleontAnalysis,
+}
 
 
 m_package.__init_metainfo__()
