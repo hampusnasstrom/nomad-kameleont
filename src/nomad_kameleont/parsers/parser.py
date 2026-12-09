@@ -7,9 +7,9 @@ from xarray.backends import NetCDF4DataStore
 
 from nomad_kameleont.parsers.references import database_root, entry_reference
 from nomad_kameleont.schema_packages.schema_package import (
+    DATASET_CLASSES,
     DatasetArray,
     DatasetAttribute,
-    KameleontDataset,
     LibraryComment,
     LibraryRating,
 )
@@ -108,7 +108,12 @@ class KameleontParser(MatchingParser):
                 if library_id
                 else None
             )
-            archive.data = KameleontDataset(
+            dataset_type = attrs.get('type')
+            if dataset_type not in DATASET_CLASSES:
+                raise ValueError(
+                    f'Unsupported Kameleont dataset type: {dataset_type!r}'
+                )
+            archive.data = DATASET_CLASSES[dataset_type](
                 **{
                     name: attrs[name]
                     for name in (

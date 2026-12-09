@@ -9,7 +9,7 @@ from nomad.utils import generate_entry_id
 
 from nomad_kameleont.parsers import library_parser_entry_point, parser_entry_point
 from nomad_kameleont.parsers.references import database_root, entry_reference
-from nomad_kameleont.schema_packages.schema_package import KameleontDataset
+from nomad_kameleont.schema_packages.schema_package import KameleontProcess
 
 UPLOAD_ID = 'upload'
 
@@ -142,7 +142,7 @@ def test_mixed_separators_and_missing_targets(tmp_path):
     assert 'source_reference' not in determinations[1]
     with pytest.raises(MetainfoReferenceError):
         library.data.history.measurements[0].dataset.m_resolved()
-    target = EntryArchive(data=KameleontDataset(), m_context=context)
+    target = EntryArchive(data=KameleontProcess(), m_context=context)
     target_id = generate_entry_id(UPLOAD_ID, 'prefix/library/measurements/missing.knc')
     context.entries[target_id] = target
     assert library.data.history.measurements[0].dataset.m_resolved() is target.data

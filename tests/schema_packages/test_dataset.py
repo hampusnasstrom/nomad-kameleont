@@ -2,13 +2,14 @@ import hashlib
 
 import numpy as np
 import pytest
+import structlog
 from nomad.datamodel import EntryArchive, EntryMetadata
 from nomad.datamodel.hdf5 import HDF5Reference, match_hdf5_reference
 
 from nomad_kameleont.schema_packages.schema_package import (
+    DATASET_CLASSES,
     DatasetArray,
     DatasetAttribute,
-    KameleontDataset,
     LibraryComment,
     LibraryRating,
 )
@@ -17,8 +18,8 @@ from nomad_kameleont.schema_packages.schema_package import (
 @pytest.mark.parametrize('kind', ['processes', 'measurements', 'derived_data'])
 def test_dataset_serialization(kind):
     source = '/uploads/test-upload/raw/library/measurement.knc#/intensity'
-    data = KameleontDataset(
-        type=kind,
+    cls = DATASET_CLASSES[kind]
+    data = cls(
         library_id='library',
         name='xrf',
         datetime='2021-11-26T16:02:40',
@@ -50,7 +51,7 @@ def test_dataset_serialization(kind):
     assert serialized['data_arrays'][0]['values'] == source
     assert serialized['original_data'] == ['../upload/archive/source#/data']
     assert serialized['attributes'][0]['value'] == {'value': 293}
-    assert KameleontDataset.m_from_dict(serialized).m_to_dict() == serialized
+    assert cls.m_from_dict(serialized).m_to_dict() == serialized
 
 
 def test_raw_hdf5_reference_reads_fixture_without_modifying_it(
@@ -82,3 +83,48 @@ def test_raw_hdf5_reference_reads_fixture_without_modifying_it(
 def test_h5web_annotation_points_to_reference():
     annotation = DatasetArray.m_def.m_get_annotation('h5web')
     assert annotation.signal == 'values'
+
+
+def test_dataset_classes_inherit_from_base_sections():
+    from nomad.datamodel.metainfo.basesections.v2 import (
+        Analysis,
+        Measurement,
+        Process,
+    )
+
+    assert issubclass(DATASET_CLASSES['processes'], Process)
+    assert issubclass(DATASET_CLASSES['measurements'], Measurement)
+    assert issubclass(DATASET_CLASSES['derived_data'], Analysis)
+
+
+def _normalized(kind, **kwargs):
+    archive = EntryArchive(metadata=EntryMetadata(entry_name='test.archive.json'))
+    archive.data = DATASET_CLASSES[kind](
+        name='dataset',
+        comments=[LibraryComment(comment='first'), LibraryComment(comment='second')],
+        **kwargs,
+    )
+    archive.data.normalize(archive, structlog.get_logger())
+    return archive.data
+
+
+@pytest.mark.parametrize('kind', ['processes', 'measurements'])
+def test_normalize_maps_comments_to_description(kind):
+    data = _normalized(kind)
+    assert data.type == kind
+    assert data.description == 'first\nsecond'
+
+
+def test_normalize_analysis_inputs_from_original_data():
+    from nomad_kameleont.schema_packages.schema_package import KameleontProcess
+
+    source = KameleontProcess(name='source')
+    data = _normalized('derived_data', original_data=[source])
+    assert [i.reference for i in data.inputs] == [source]
+
+
+def test_legacy_dataset_section_still_loads():
+    from nomad_kameleont.schema_packages.schema_package import KameleontDataset
+
+    data = KameleontDataset(type='processes', name='old')
+    assert KameleontDataset.m_from_dict(data.m_to_dict()).name == 'old'

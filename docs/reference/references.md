@@ -34,8 +34,16 @@ planned separately; these reference quantities are not populated automatically.
 
 ## Kameleont dataset schema
 
-`KameleontDataset` provides metadata for processes, measurements and derived
-data, with comments, ratings, arbitrary attributes, and source-entry references.
+The parser picks the schema from the file's `type` attribute:
+
+| `type` | Schema | Base section |
+|---|---|---|
+| `processes` | `KameleontProcess` | `Process` |
+| `measurements` | `KameleontMeasurement` | `Measurement` |
+| `derived_data` | `KameleontAnalysis` | `Analysis` |
+
+`KameleontDataset` is deprecated and only kept so older archives load; reprocess
+uploads to migrate them. The shared content lives in `KameleontDatasetBase`. It provides metadata with comments, ratings, arbitrary attributes, and source-entry references.
 `original_data_paths` retains paths until references can be resolved.
 Coordinates and data arrays use `DatasetArray`, which stores dimension names,
 shape, data type, units and an `HDF5Reference` rather than copying the values.
@@ -44,5 +52,9 @@ Use an explicit raw-upload reference such as
 `/uploads/<upload_id>/raw/<library>/<file>.knc#/intensity`. NOMAD's H5Web
 client otherwise treats the `.knc` extension as an archive reference. Array
 sections expose an H5Web signal, but automatic x/y heatmaps and line plots have
-not yet been verified for Kameleont's raw netCDF layout. The `.knc` parser will
-populate this schema in a separate change.
+not yet been verified for Kameleont's raw netCDF layout. 
+
+During normalization the comments are joined into the inherited `description`
+when it is empty, and `KameleontAnalysis` turns `original_data` into the
+`inputs` of the analysis. The `library` reference is not mapped to `samples`,
+because `CombinatorialLibrary` is not a base-sections v2 `System`.
